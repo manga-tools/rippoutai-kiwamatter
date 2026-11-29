@@ -161,6 +161,13 @@ canvas{background:var(--paper);border-radius:6px;touch-action:none;display:block
 .gd{color:var(--green);text-shadow:0 0 30px rgba(39,174,96,.5)}
 .ok{color:var(--orange)}.bd{color:var(--red)}
 .score-pop{position:fixed;pointer-events:none;z-index:300;font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:3px;animation:scorePop .9s ease forwards}
+.score-pop{white-space:nowrap}
+.score-pop .sw{font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:15px;letter-spacing:1px;margin-left:5px;vertical-align:4px}
+.score-pop.perfect{font-size:46px;color:var(--gold2);text-shadow:0 0 14px rgba(240,192,64,.9),0 0 30px rgba(240,192,64,.55);animation:scorePopPf 1.3s ease forwards}
+.score-pop.perfect .sw{font-size:20px}
+@keyframes scorePopPf{0%{opacity:0;transform:translateY(0) scale(.6)}18%{opacity:1;transform:translateY(-8px) scale(1.25)}35%{transform:translateY(-12px) scale(1)}85%{opacity:1;transform:translateY(-30px)}100%{opacity:0;transform:translateY(-50px) scale(.95)}}
+.fb-num.pf{color:var(--gold);text-shadow:0 0 12px rgba(240,192,64,.95),0 0 28px rgba(240,192,64,.6)}
+.fb-lbl.pf{text-shadow:0 0 10px rgba(240,192,64,.8)}
 @keyframes scorePop{0%{opacity:0;transform:translateY(0) scale(.7)}20%{opacity:1;transform:translateY(-8px) scale(1.1)}80%{opacity:1;transform:translateY(-28px)}100%{opacity:0;transform:translateY(-48px) scale(.9)}}
 </style>
 </head>
@@ -171,7 +178,7 @@ canvas{background:var(--paper);border-radius:6px;touch-action:none;display:block
   <div class="title-inner">
     <canvas id="t-cube" class="t-cube"></canvas>
     <div class="t-main">マンガ<br>立方体<br>極マッター</div>
-    <div class="t-ver">RKM Ver 0.2.3</div>
+    <div class="t-ver">RKM Ver 0.2.4</div>
     <div class="t-desc">
       赤い立方体が消えていく。待たずに、すぐなぞる。<br>
       消えた先はパースを読んで描き切って、<br>5問ごとの関門を突破しよう。
@@ -507,7 +514,8 @@ function scoreCube(cube,lineMode){
 }
 // ===== CORE END =====
 // ============================================================
-// マンガ 立方体 極マッター RKM Ver 0.2.3
+// マンガ 立方体 極マッター RKM Ver 0.2.4
+//   v0.2.4 1本ごとに一言（ピタリ！／いいね！／いい線／おしい／落ち着いて、100点は「完璧！」で光る）。1問の一言を点数だけに（100点は「完全なる立方体！」）。ヒントを「線が長い／短い／向きがずれた」の短い形に
 //   v0.2.3 GA4（G-KSLP9MYRZW・マンガツール アカウント）：game_start／game_over／share_result。manga-tools.github.io で開いたときだけ送る
 //   v0.2.2 公開用の片付け：（試作）・noindex・デバッグ（ずれの数字・感覚の点数の記録）・ゲーム中と成績画面の試作用の表示を外した
 //   v0.2.1 OGP（og:*／twitter:card・ogp.png）を追加。URL は公開予定の manga-tools/rippoutai-kiwamatter
@@ -778,16 +786,19 @@ function diagnose(res){
   if(!worst||worst.v<1) return {code:'PERFECT',v:0};
   return worst;
 }
-function shortVerdict(prec,d){
-  if(prec>=90)return '神業！';
-  if(prec>=80)return '素晴らしい';
-  if(d){
-    if(d.code==='LONG') return d.name.replace('辺','')+'が長い';
-    if(d.code==='SHORT') return d.name.replace('辺','')+'が短い';
-    if(d.code==='ANGLE') return d.name.replace('辺','')+'の傾き';
-    if(d.code==='WOBBLE') return '線がゆれた';
+function shortVerdict(prec,d){   // v0.2.4 辺の向きの言葉（「右へ向かうの傾き」など）をやめて点数だけで
+  return prec>=100?'完全なる立方体！':prec>=90?'神業！':prec>=80?'素晴らしい':prec>=70?'いい形':prec>=55?'もう少し':'落ち着いて';
+}
+// 1問のあとのヒント：ずれの種類だけで短く（v0.2.4）
+function simpleTip(d){
+  if(!d) return '';
+  switch(d.code){
+    case 'LONG': return '線が長い。角でピタッと止めよう';
+    case 'SHORT': return '線が短い。角まで届かせよう';
+    case 'ANGLE': return '向きがずれた。同じ向きの辺と見比べよう';
+    case 'WOBBLE': return '線がゆれた。始点と終点を決めて一息で';
+    default: return '';
   }
-  return prec>=70?'いい形':'おしい';
 }
 function adviceFor(rec){
   if(!rec||!rec.d) return '';
@@ -829,7 +840,7 @@ function finishShape(){
   if(passed){ combo++; if(combo>maxCombo)maxCombo=combo; } else combo=0;
   updateCombo();
   document.getElementById('score-num').textContent=totalScore;
-  setHint('緑の破線=正解 / オレンジ=描いた線　'+(dg.code!=='PERFECT'?adviceFor({prec,d:dg}).split('。')[0]+'。':''));
+  setHint('緑の破線=正解 / オレンジ=描いた線　'+(prec<100?simpleTip(dg):''));
   const rec={prec,lv:level,cube:snapshotCube(res),d:dg,line:OPT.line,clue:cube.clueMode,back:cube.edges.some(e=>e.hidden)};
   if(!runBest||prec>runBest.prec) runBest=rec;
   if(!runWorst||prec<runWorst.prec) runWorst=rec;
@@ -866,12 +877,19 @@ function worstAdvice(rec){
 function mixLabel(rec){ return 'LV'+rec.lv+'・'+(rec.clue==='face'?'一面':'角')+(rec.back?'＋裏':''); }
 
 // ========== フィードバック ==========
+// 1本ごとの一言（v0.2.4 ペン入れ極マッターの言葉を元に。1本の点は甘めに出るので上は95で区切る）
+function strokeWord(p){
+  return p>=100?'完璧！':p>=95?'ピタリ！':p>=85?'いいね！':p>=70?'いい線':p>=55?'おしい':'落ち着いて';
+}
 function showScorePop(txt,acc,pt){
   const rect=canvas.getBoundingClientRect();
-  const el=document.createElement('div'); el.className='score-pop';
-  el.style.left=(rect.left+pt.x-24)+'px'; el.style.top=(rect.top+pt.y-16)+'px';
+  const el=document.createElement('div'); el.className='score-pop'+(acc>=100?' perfect':'');
   el.style.color=acc>=85?'var(--gold2)':acc>=70?'var(--green)':acc>=55?'var(--orange)':'var(--red)';
-  el.textContent=txt; document.body.appendChild(el); setTimeout(()=>el.remove(),1000);
+  el.innerHTML=txt+'<span class="sw">'+strokeWord(acc)+'</span>';
+  el.style.visibility='hidden'; document.body.appendChild(el);
+  el.style.left=(rect.left+pt.x-el.offsetWidth/2)+'px'; el.style.top=(rect.top+pt.y-el.offsetHeight/2)+'px';
+  el.style.visibility='';
+  setTimeout(()=>el.remove(),acc>=100?1400:1000);
 }
 // 講評は立方体の外側に置く（楕円版と同じ考え方）
 function placeFeedback(ov){
@@ -892,11 +910,11 @@ function placeFeedback(ov){
 function showFeedback(score,earned,line,passed,d,cyAvg){
   let cls,lbl;
   if(isGate){ cls=passed?'ex':'bd'; lbl=passed?'関門突破':'関門失敗'; }
-  else { cls=score>=80?'ex':score>=70?'gd':score>=55?'ok':'bd'; lbl=shortVerdict(score,d); }
-  const c=cls==='ex'?'var(--gold)':cls==='gd'?'var(--green)':cls==='ok'?'var(--orange)':'var(--red)';
+  else { cls=score>=100?'pf':score>=80?'ex':score>=70?'gd':score>=55?'ok':'bd'; lbl=shortVerdict(score,d); }
+  const c=(cls==='ex'||cls==='pf')?'var(--gold)':cls==='gd'?'var(--green)':cls==='ok'?'var(--orange)':'var(--red)';
   document.getElementById('fb-inner').innerHTML=
     '<div class="fb-row"><div class="fb-num '+cls+'">'+score+'</div>'+
-    '<div class="fb-lbl" style="color:'+c+'">'+lbl+'</div></div>'+
+    '<div class="fb-lbl'+(cls==='pf'?' pf':'')+'" style="color:'+c+'">'+lbl+'</div></div>'+
     '<div class="fb-sub">'+(isGate?'5問平均 '+cyAvg+' ／ 必要 '+line+'　':'')+'＋'+earned+'pt</div>';
   const ov=document.getElementById('fb-ov');
   ov.classList.add('show'); placeFeedback(ov);
