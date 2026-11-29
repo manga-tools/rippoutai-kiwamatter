@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) 立方体極マッター プロパティ（公開ページで開いたときだけ読み込む。Mac での確認は数えない） -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  if(location.hostname==='manga-tools.github.io'){
+    window.gtag = function(){dataLayer.push(arguments);};
+    var gs=document.createElement('script'); gs.async=true;
+    gs.src='https://www.googletagmanager.com/gtag/js?id=G-KSLP9MYRZW';
+    document.head.appendChild(gs);
+    gtag('js', new Date());
+    gtag('config', 'G-KSLP9MYRZW');
+  }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>マンガ 立方体 極マッター</title>
+<meta name="description" content="マンガ描きのための立方体パース練習ゲーム" />
+<meta property="og:title" content="マンガ 立方体 極マッター" />
+<meta property="og:description" content="マンガ描きのための立方体パース練習ゲーム" />
+<meta property="og:image" content="https://manga-tools.github.io/rippoutai-kiwamatter/ogp.png" />
+<meta property="og:url" content="https://manga-tools.github.io/rippoutai-kiwamatter/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Bebas+Neue&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0d0d12;--paper:#f2ede4;--red:#c0392b;--red2:#e74c3c;--gold:#d4a017;--gold2:#f0c040;--green:#27ae60;--orange:#e67e22;--mist:#b0bec5;--white:#fdfcfa;--cyan:#00d4ff;--guide:#4a6f8a;}
+body{background:var(--ink);color:var(--white);font-family:'Noto Sans JP',sans-serif;min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+/* ── 画面切替（本体と同じ方式）── */
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center}
+.screen.active{display:flex}
+#s-title{justify-content:center;position:relative;overflow:hidden}
+#s-game{overflow:hidden}
+/* ── タイトル ── */
+.title-grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(255,255,255,.025) 59px,rgba(255,255,255,.025) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(255,255,255,.025) 59px,rgba(255,255,255,.025) 60px)}
+.title-glow{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);width:600px;height:320px;background:radial-gradient(ellipse,rgba(192,57,43,.14) 0%,transparent 70%);pointer-events:none}
+.title-inner{position:relative;text-align:center;padding:40px 24px}
+.t-main{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,13vw,124px);line-height:1.05;letter-spacing:4px;color:var(--white);margin-bottom:12px;white-space:nowrap}
+.t-ver{font-size:11px;letter-spacing:3px;color:var(--red);margin-bottom:28px;font-family:'Bebas Neue',sans-serif}
+.t-desc{max-width:400px;margin:0 auto 40px;font-size:13px;line-height:2.1;color:rgba(255,255,255,.45)}
+.btn-go{display:inline-block;background:var(--red);color:#fff;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:17px;letter-spacing:4px;padding:17px 52px;border:none;cursor:pointer;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:background .15s}
+.btn-go:hover{background:var(--red2)}
+.t-flow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:44px;flex-wrap:wrap}
+.t-flow-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:10px 16px;font-size:11px;color:rgba(255,255,255,.5);text-align:center;line-height:1.6}
+.t-flow-item strong{display:block;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--white);margin-bottom:2px}
+.t-flow-item.memo strong{color:#ff8a80}
+.t-flow-item.draw strong{color:#88ccff}
+.t-flow-item.gate strong{color:var(--gold2)}
+.t-flow-arrow{font-size:18px;color:rgba(255,255,255,.2)}
+.t-flow-loop{font-size:11px;color:var(--cyan);letter-spacing:2px;margin-top:8px;width:100%;text-align:center}
+.t-cube{display:block;margin:0 auto 22px;width:min(340px,78vw);aspect-ratio:3/2;background:var(--paper);border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+@media (orientation:landscape) and (max-height:900px){
+  .title-inner{padding-top:24px;padding-bottom:24px}
+  .t-cube{width:min(340px,78vw,40vh);margin-bottom:14px}
+  .t-main{font-size:clamp(56px,11vh,124px)}
+  .t-ver{margin-bottom:16px}.t-desc{margin-bottom:22px}.t-flow{margin-top:26px}
+}
+.t-sisters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.t-sisters .t-sister{margin-top:0}
+.t-sister{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:8px 16px;border:1px solid rgba(255,255,255,.14);border-radius:4px;font-size:12px;letter-spacing:1px;color:rgba(255,255,255,.6);text-decoration:none;transition:border-color .15s,color .15s}
+.t-sister:hover{border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.9)}
+.t-sister-lbl{font-size:9px;letter-spacing:2px;color:var(--red);border:1px solid rgba(192,57,43,.5);border-radius:2px;padding:2px 6px}
+.t-sister-go{color:rgba(255,255,255,.35)}
+.wk-row{display:flex;align-items:center;gap:5px;margin:5px 0}
+.wk-lbl{width:52px;font-size:10px;color:var(--mist);text-align:left;flex-shrink:0}
+.wk-ch{flex:1;min-width:0;border-radius:4px;padding:3px 0;text-align:center;font-size:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.75);line-height:1.3}
+.wk-ch b{display:block;font-family:'Bebas Neue',sans-serif;font-size:17px;font-weight:400;letter-spacing:1px;line-height:1.1;color:var(--mist)}
+.wk-ch.up b{color:var(--green)}.wk-ch.dn b{color:#e6a23c}
+.wk-ch.wk{border-color:var(--red2);background:rgba(231,76,60,.15)}.wk-ch.wk b{color:var(--red2)}
+.wk-ch.na{opacity:.35}
+.wk-msg{font-size:10px;color:rgba(255,255,255,.7);text-align:left;line-height:1.55;margin-top:5px}
+.wk-msg b{color:#ff8a80;font-weight:700}
+.r-btns{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.rbtn{padding:13px 22px;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;cursor:pointer;border:none;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);transition:all .15s}
+.rbtn.p{background:var(--red);color:#fff}.rbtn.p:hover{background:var(--red2)}
+.rbtn.s{background:rgba(255,255,255,.08);color:rgba(255,255,255,.55)}.rbtn.s:hover{background:rgba(255,255,255,.14)}
+.rbtn.x{background:#000;color:#fff;border:1px solid rgba(255,255,255,.2)}.rbtn.x:hover{background:#111}
+/* ── 告知（本体と同仕様）── */
+#s-ad{align-items:center;justify-content:center;background:var(--ink)}
+.ad-inner{text-align:center;width:100%;max-width:560px;padding:20px 0 24px}
+.ad-promo{display:block;margin:0 auto 16px;padding:0 12px;box-sizing:border-box}
+.ad-promo img{display:block;width:auto;max-width:100%;max-height:76vh;margin:0 auto;border-radius:4px}
+.btn-continue{display:block;background:var(--red);color:#fff;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:15px;letter-spacing:4px;padding:15px 20px;border:none;cursor:pointer;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:background .15s;margin:0 24px;width:calc(100% - 48px);box-sizing:border-box}
+.btn-continue:hover{background:var(--red2)}
+.top{width:100%;max-width:680px;padding:10px 16px 4px;display:flex;align-items:center;justify-content:space-between}
+.lv-lbl{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--cyan)}
+.lv-sub{font-size:10px;letter-spacing:2px;color:var(--mist)}
+.score-box{text-align:center}
+.score-lbl{font-size:9px;letter-spacing:3px;color:var(--mist)}
+.score-num{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;color:var(--gold);letter-spacing:2px}
+.combo{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:2px;color:var(--cyan);min-height:14px}
+.gate-row{width:100%;max-width:680px;padding:2px 16px 6px;display:flex;align-items:center;gap:10px}
+#gate-dots{display:flex;gap:6px}
+.gd-dot{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;color:rgba(255,255,255,.35)}
+.gd-dot.gate{border-color:var(--gold2);color:var(--gold2)}
+.gd-dot.cur{box-shadow:0 0 0 2px rgba(0,212,255,.55)}
+.gd-dot.done{color:#0d0d12;font-weight:700}
+.gd-dot.s-ex{background:var(--gold2);border-color:var(--gold2)}
+.gd-dot.s-gd{background:var(--green);border-color:var(--green)}
+.gd-dot.s-ok{background:var(--orange);border-color:var(--orange)}
+.gd-dot.s-bd{background:var(--red2);border-color:var(--red2)}
+#gate-info{font-size:10px;letter-spacing:1px;color:var(--mist);line-height:1.5}
+#gate-info b{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--white);letter-spacing:1px}
+.stage.gate canvas{box-shadow:0 0 0 2px var(--gold2),0 8px 34px rgba(240,192,64,.35)}
+/* 成績画面：スクショ1枚に収まるよう、縦の余白と文字を圧縮（v2.1） */
+#go-ov{position:fixed;inset:0;background:var(--ink);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#go-ov.show{display:flex}
+.result-wrap{max-width:440px;width:100%;padding:12px 10px 16px;text-align:center;margin:auto}
+.r-game-title{font-size:9px;letter-spacing:4px;color:rgba(255,255,255,.55);margin-bottom:6px;font-weight:700}
+.r-rank-emoji{font-size:32px;line-height:1;margin-bottom:2px}
+.r-rank-name{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--gold);margin-bottom:2px}
+.r-score{font-family:'Bebas Neue',sans-serif;font-size:48px;line-height:1;color:var(--white);letter-spacing:3px}
+.r-score-lbl{font-size:8px;letter-spacing:4px;color:var(--mist);margin-bottom:6px}
+.r-stats{display:flex;gap:0;margin-bottom:8px;border:1px solid rgba(255,255,255,.08)}
+.r-stat{flex:1;padding:6px 3px;text-align:center;border-right:1px solid rgba(255,255,255,.08)}
+.r-stat:last-child{border-right:none}
+.r-stat-val{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;color:var(--white)}
+.r-stat-lbl{font-size:8px;letter-spacing:0;color:var(--mist);margin-top:1px}
+.r-sec-hd{font-size:8px;letter-spacing:2px;color:var(--mist);margin-bottom:4px;padding-bottom:2px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.r-sec-hd i{font-style:normal;font-weight:700;letter-spacing:0}
+.mini-row{display:flex;gap:8px;margin-bottom:7px}
+.mini-box{flex:1;min-width:0}
+.mini-box canvas{width:100%;height:clamp(110px,17vh,150px);border-radius:4px;display:block}
+.mini-lv{font-size:9px;letter-spacing:0;color:rgba(255,255,255,.5);margin-left:4px;font-family:'Noto Sans JP',sans-serif}
+.mini-diag b{color:#ff8a80;font-weight:700}
+.mini-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:3px}
+.mini-lbl{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px}
+.mini-score{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;line-height:1}
+.mini-b .mini-lbl,.mini-b .mini-score{color:var(--gold2)}
+.mini-w .mini-lbl,.mini-w .mini-score{color:var(--red2)}
+.mini-diag{font-size:10px;color:rgba(255,255,255,.62);margin-top:3px;text-align:left;line-height:1.5;min-height:30px}
+.go-sub{font-size:9px;letter-spacing:1px;color:var(--mist);margin-bottom:6px}
+#go-ov .b{font-size:11px;padding:7px 18px;margin-top:2px}
+.shape-name{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--white);text-align:right}
+.shape-jp{font-size:11px;letter-spacing:2px;color:var(--mist);text-align:right}
+.stage{width:100%;max-width:680px;flex:1;display:flex;align-items:center;justify-content:center;padding:6px 12px}
+canvas{background:var(--paper);border-radius:6px;touch-action:none;display:block;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.hint{width:100%;max-width:680px;text-align:center;font-size:11px;letter-spacing:2px;color:rgba(255,255,255,.35);padding:4px 0 2px;min-height:18px}
+.b{font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;padding:9px 16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:rgba(255,255,255,.75);cursor:pointer;border-radius:4px}
+.b:hover{background:rgba(255,255,255,.12)}
+.b.p{background:var(--red);color:#fff;border-color:transparent}
+.b.p:hover{background:var(--red2)}
+/* 講評は楕円のすぐ外側に置く（中央だと正解の楕円が隠れ、隅だと視線移動が大きい） */
+#fb-ov{position:fixed;display:none;pointer-events:none;z-index:200}
+#fb-ov.show{display:block}
+.fb-inner{text-align:left;transform-origin:left center;animation:fbp .35s ease forwards;white-space:nowrap}
+@keyframes fbp{0%{opacity:0;transform:scale(.7)}55%{transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+.fb-row{display:flex;align-items:baseline;gap:9px}
+.fb-num{font-family:'Bebas Neue',sans-serif;font-size:46px;line-height:1;letter-spacing:2px}
+.fb-lbl{font-size:13px;letter-spacing:2px;font-weight:700}
+.fb-sub{font-size:10px;letter-spacing:1px;margin-top:2px;color:rgba(13,13,18,.55)}
+/* 紙色の上に載るので、明るい系より濃い色＋暗い影で可読性を確保 */
+.fb-num.ex,.fb-num.gd,.fb-num.ok,.fb-num.bd{text-shadow:0 2px 10px rgba(255,255,255,.75)}
+.fb-num.ex{color:var(--gold)}
+.fb-num.gd{color:var(--green)}
+.fb-num.ok{color:var(--orange)}
+.fb-num.bd{color:var(--red)}
+.ex{color:var(--gold2);text-shadow:0 0 40px rgba(240,192,64,.6)}
+.gd{color:var(--green);text-shadow:0 0 30px rgba(39,174,96,.5)}
+.ok{color:var(--orange)}.bd{color:var(--red)}
+.score-pop{position:fixed;pointer-events:none;z-index:300;font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:3px;animation:scorePop .9s ease forwards}
+@keyframes scorePop{0%{opacity:0;transform:translateY(0) scale(.7)}20%{opacity:1;transform:translateY(-8px) scale(1.1)}80%{opacity:1;transform:translateY(-28px)}100%{opacity:0;transform:translateY(-48px) scale(.9)}}
+</style>
+</head>
+<body>
+<div id="s-title" class="screen active">
+  <div class="title-grid"></div>
+  <div class="title-glow"></div>
+  <div class="title-inner">
+    <canvas id="t-cube" class="t-cube"></canvas>
+    <div class="t-main">マンガ<br>立方体<br>極マッター</div>
+    <div class="t-ver">RKM Ver 0.2.3</div>
+    <div class="t-desc">
+      赤い立方体が消えていく。待たずに、すぐなぞる。<br>
+      消えた先はパースを読んで描き切って、<br>5問ごとの関門を突破しよう。
+    </div>
+    <button class="btn-go" onclick="startGame()">極まる</button>
+    <div class="t-flow">
+      <div class="t-flow-item memo"><strong>すぐなぞる</strong>待たなくていい</div>
+      <div class="t-flow-arrow">→</div>
+      <div class="t-flow-item draw"><strong>パースで読む</strong>消えた辺を描き切る</div>
+      <div class="t-flow-arrow">→</div>
+      <div class="t-flow-item gate"><strong>関門</strong>5問平均で判定</div>
+      <div class="t-flow-loop">↩ 合格ラインは 50 から上がって、85 からはずっと 85</div>
+    </div>
+    <div class="t-sisters">
+      <a class="t-sister" href="https://manga-tools.github.io/penire-kiwamatter/" target="_blank" rel="noopener">
+        <span class="t-sister-lbl">姉妹アプリ</span>ペン入れ 極マッター<span class="t-sister-go">›</span>
+      </a>
+      <a class="t-sister" href="https://manga-tools.github.io/daen-kiwamatter/" target="_blank" rel="noopener">
+        <span class="t-sister-lbl">姉妹アプリ</span>楕円 極マッター<span class="t-sister-go">›</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div id="s-game" class="screen">
+  <div class="top">
+    <div><div class="lv-lbl" id="lv-lbl">LEVEL 1</div><div class="lv-sub" id="lv-sub">&nbsp;</div></div>
+    <div class="score-box"><div class="score-lbl">SCORE</div><div class="score-num" id="score-num">0</div><div class="combo" id="combo"></div></div>
+    <div><div class="shape-name" id="shape-name">CUBE</div><div class="shape-jp" id="shape-jp">&nbsp;</div></div>
+  </div>
+  <div class="gate-row">
+    <div id="gate-dots"></div>
+    <div id="gate-info"></div>
+  </div>
+  <div class="stage"><canvas id="gc"></canvas></div>
+  <div class="hint" id="hint"></div>
+</div>
+
+  <div id="fb-ov"><div class="fb-inner" id="fb-inner"></div></div>
+  <div id="go-ov">
+    <div class="result-wrap" id="result-wrap">
+      <div class="r-game-title">立方体 極マッター</div>
+      <div class="r-rank-emoji" id="r-rank-emoji">🍬</div>
+      <div class="r-rank-name" id="r-rank-name">キャラメル級</div>
+      <div class="r-score" id="r-score">0</div>
+      <div class="r-score-lbl">TOTAL SCORE</div>
+      <div class="r-stats" id="r-stats"></div>
+      <div class="go-sub" id="go-sub"></div>
+      <div id="go-shapes">
+        <div class="r-sec-hd"><span>BEST / WORST</span><span><i style="color:#4a6f8a">— 手がかり</i>　<i style="color:#27ae60">— 正解</i>　<i style="color:#e67e22">— 描いた線</i>　<i style="color:#e74c3c">■ ずれ</i></span></div>
+        <div class="mini-row">
+        <div class="mini-box mini-b">
+          <div class="mini-head"><div class="mini-lbl">BEST<span class="mini-lv" id="mini-b-lv"></span></div><div class="mini-score" id="mini-b-score">—</div></div>
+          <canvas id="mini-best"></canvas>
+          <div class="mini-diag" id="mini-b-diag"></div>
+        </div>
+        <div class="mini-box mini-w">
+          <div class="mini-head"><div class="mini-lbl">WORST<span class="mini-lv" id="mini-w-lv"></span></div><div class="mini-score" id="mini-w-score">—</div></div>
+          <canvas id="mini-worst"></canvas>
+          <div class="mini-diag" id="mini-w-diag"></div>
+        </div>
+        </div>
+      </div>
+      <div id="go-weak" style="margin-top:4px">
+        <div class="r-sec-hd"><span>苦手なタイプ（ふだんとの差）</span><span>＋なら得意・−なら苦手</span></div>
+        <div id="wk-rows"></div>
+        <div class="wk-msg" id="wk-msg"></div>
+      </div>
+      <div class="r-btns">
+        <button class="rbtn p" onclick="startGame()">もう一度</button>
+        <button class="rbtn x" onclick="shareResult()">結果画像保存</button>
+        <button class="rbtn s" onclick="backToTitle()">タイトルへ</button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+// ===== CORE START（立方体の生成と採点。Node のシミュレーションでもこの部分だけ読み込む）=====
+// ---- 立方体のカメラ設定（YPC ver 0.1 のシミュレーション結果をそのまま採用）----
+const LENSES=[35,50,75];          // 28mmは辺の重なり・パース過多で除外
+const SIZE_MIN=0.52, SIZE_MAX=0.80; // 立方体の外接の大きさ（キャンバス高さに対する割合）
+// ---- 採点（Nodeシミュレーションと、ごとうさんの感覚の記録で決めた値）----
+const SC={
+  // v0.1.2 実機で「角からずれても・長すぎても高得点」だったので厳しく（案B）
+  REF_L:150,     // 基準の辺の長さ(px)＝実際の平均的な大きさ。これより大きい立方体は√で許容を広げる
+  // v0.1.6 「見た目のずれ」方式（ごとうさんの感覚25問に合わせて決めた値）
+  //   見た目のずれ＝描いた線の各点→一番近い正解の線、正解の線の各点→一番近い描いた線 の距離（2pxおき）。
+  //   ずれの面積÷線の長さに近い量。薄い面で角が線に沿って滑っても、線どうしが重なっていれば小さい。
+  //   長すぎ（直角の角から突き出たヒゲ）・短すぎ（正解の線が覆われない）も自然に減点される。
+  //   誤差 = hypot( (1-AREA_WORST)×全体の二乗平均 + AREA_WORST×一番ずれた辺 , CORNER_W×角の位置のずれ )
+  //   角の位置を少し足すのは、薄い上面で角を線に沿って大きく間違えても面積がほぼ増えないため（No.12）
+  // v0.1.7 「95〜100がほぼ出ない」→ 目に見えない小さなずれは減点しない（40問で確認）
+  FREE:1.2,      // 誤差(px)がこれ以下なら100点
+  ZERO:19.5,     // 誤差(px)がこれで0点
+  AREA_WORST:0.6,// 一番ずれた辺をどれだけ効かせるか（1か所の崩れを見逃さない）
+  CORNER_W:0.25, // 角の位置のずれをどれだけ足すか
+  OVER_W:1.0,    // （辺の割り当て・診断用）頂点を越えた長すぎの重み
+  SHORT_W:1.0,   // （辺の割り当て・診断用）頂点に届かない短すぎの重み
+  ACCEPT:0.55,   // この誤差(辺の平均長さ比)を超える線はどの辺にも割り当てない
+  MIN_LEN:0.30,  // 辺の平均長さのこの割合より短い線は無効
+  W_NOISE:1.0,   // 手書きモード：まっすぐさのノイズ床(px)
+  W_SENS:0.06,   // 1px超えるごとに-6%
+  W_FLOOR:0.72   // まっすぐさだけでは3割減まで
+};
+
+const CUBE_VERTS=[
+  {x:-1,y:-1,z:-1},{x:1,y:-1,z:-1},{x:1,y:1,z:-1},{x:-1,y:1,z:-1},
+  {x:-1,y:-1,z:1}, {x:1,y:-1,z:1}, {x:1,y:1,z:1}, {x:-1,y:1,z:1},
+];
+const CUBE_EDGES=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+const EDGE_AXIS=[0,1,0,1, 0,1,0,1, 2,2,2,2];
+const FACES=[
+  {v:[0,1,2,3],n:{x:0,y:0,z:-1}},
+  {v:[4,5,6,7],n:{x:0,y:0,z:1}},
+  {v:[0,1,5,4],n:{x:0,y:-1,z:0},nm:'上面'},
+  {v:[3,2,6,7],n:{x:0,y:1,z:0},nm:'底面'},
+  {v:[0,3,7,4],n:{x:-1,y:0,z:0}},
+  {v:[1,2,6,5],n:{x:1,y:0,z:0}},
+];
+function rr(a,b){return a+Math.random()*(b-a);}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function rotateVec(p,rx,ry,rz){
+  let x=p.x,y=p.y,z=p.z,c,s;
+  c=Math.cos(rx);s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c];
+  c=Math.cos(ry);s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c];
+  c=Math.cos(rz);s=Math.sin(rz);[x,y]=[x*c-y*s,x*s+y*c];
+  return {x,y,z};
+}
+function focalFromLens(mm){return mm/18;}
+function projectPoints(verts,dist,f){
+  return verts.map(v=>{const z=v.z+dist,s=f/Math.max(0.05,z);return {x:v.x*s,y:v.y*s,z};});
+}
+
+// 立方体を1つ作る。clueMode: 'corner'（手前の角＋3本）／'face'（見える面の1つ）
+function buildCube(W,H,clueMode,back){   // back=true なら裏の3本（hidden）も描く
+  for(let tries=0;tries<80;tries++){
+    const ry=(Math.random()<0.5?1:-1)*rr(20,38)*Math.PI/180;   // 横の回り込み
+    const rx=(Math.random()<0.78?1:-1)*rr(8,26)*Math.PI/180;   // 多くは見下ろし、たまにアオリ
+    const rz=(Math.random()-0.5)*0.16;                          // 画面内の傾きはごく僅か
+    const lens=LENSES[Math.floor(Math.random()*LENSES.length)];
+    const f=focalFromLens(lens), dd=f*rr(4.5,8.0);
+    const rot=CUBE_VERTS.map(v=>rotateVec(v,rx,ry,rz));
+    // 面が見えるか：法線とカメラ→面中心の向きが逆なら見える（n·(n+(0,0,d))<0）
+    const vis=FACES.map(F=>rotateVec(F.n,rx,ry,rz).z < -1/dd);
+    if(vis.filter(Boolean).length!==3) continue;
+    const proj=projectPoints(rot,dd,f);
+    // 3つの見える面に共通の頂点＝一番手前の角
+    const visF=FACES.map((F,i)=>i).filter(i=>vis[i]);
+    let frontV=-1;
+    for(let v=0;v<8;v++) if(visF.every(i=>FACES[i].v.includes(v))) frontV=v;
+    if(frontV<0) continue;
+    // 画面に収める（大きさをランダムに振り、置き場所も散らす）
+    let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+    for(const p of proj){minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x);miny=Math.min(miny,p.y);maxy=Math.max(maxy,p.y);}
+    const pad=18;
+    let scale=H*rr(SIZE_MIN,SIZE_MAX)/Math.max(maxx-minx,maxy-miny);
+    scale=Math.min(scale,(W-pad*2)/(maxx-minx),(H-pad*2)/(maxy-miny));
+    const bw=(maxx-minx)*scale, bh=(maxy-miny)*scale;
+    const ox=rr(pad,Math.max(pad,W-pad-bw)), oy=rr(pad,Math.max(pad,H-pad-bh));
+    const v2d=proj.map(p=>({x:ox+(p.x-minx)*scale,y:oy+(p.y-miny)*scale}));
+    let zmin=1e9,zmax=-1e9;for(const p of proj){zmin=Math.min(zmin,p.z);zmax=Math.max(zmax,p.z);}
+    const vDepth=proj.map(p=>(p.z-zmin)/((zmax-zmin)||1));
+    const edges=[];
+    CUBE_EDGES.forEach((e,i)=>{
+      const fs=visF.filter(fi=>FACES[fi].v.includes(e[0])&&FACES[fi].v.includes(e[1]));
+      if(!fs.length&&!back) return;   // 見えない3本は、裏の線モードのときだけ描く
+      const a=v2d[e[0]], b=v2d[e[1]];
+      edges.push({i,va:e[0],vb:e[1],axis:EDGE_AXIS[i],a,b,len:dist(a,b),hidden:!fs.length,
+        depth:(vDepth[e[0]]+vDepth[e[1]])/2,faces:fs,clue:false,stroke:null});
+    });
+    const visE=edges.filter(e=>!e.hidden);
+    const Lref=visE.reduce((s,e)=>s+e.len,0)/visE.length;   // 大きさの基準は見える9本
+    // 各辺の両端で、その角に集まる他の辺との開き具合（sin、0=平行 1=直角）。線に沿ったずれの見えやすさに使う
+    for(const e of edges){
+      const u={x:(e.b.x-e.a.x)/e.len,y:(e.b.y-e.a.y)/e.len};
+      const sinAt=v=>{ let m=1; for(const o of edges){ if(o===e||(o.va!==v&&o.vb!==v)) continue;
+        const w={x:(o.b.x-o.a.x)/o.len,y:(o.b.y-o.a.y)/o.len}; m=Math.min(m,Math.abs(u.x*w.y-u.y*w.x)); } return m; };
+      e.sinA=sinAt(e.va); e.sinB=sinAt(e.vb);
+    }
+    // 短く潰れすぎた辺がある角度は避ける（線を引く手応えがなくなる）
+    if(edges.some(e=>e.len<Lref*0.35)) continue;
+    // 軸の名前（手前の角から見た向き）
+    const front=v2d[frontV], axisName=[];
+    for(const e of edges){
+      if(e.va!==frontV&&e.vb!==frontV) continue;
+      const o=e.va===frontV?e.b:e.a, dx=o.x-front.x, dy=o.y-front.y;
+      axisName[e.axis]=Math.abs(dy)>Math.abs(dx)*1.2?'縦の辺':(dx<0?'左へ向かう辺':'右へ向かう辺');
+    }
+    // 手がかり
+    let clueFace=null;
+    if(clueMode==='face'){
+      clueFace=visF[Math.floor(Math.random()*3)];
+      for(const e of edges) e.clue=e.faces.includes(clueFace)&&FACES[clueFace].v.includes(e.va)&&FACES[clueFace].v.includes(e.vb);
+    } else {
+      for(const e of edges) e.clue=(e.va===frontV||e.vb===frontV);
+    }
+    let faceName='';
+    if(clueFace!==null){
+      if(FACES[clueFace].nm) faceName=FACES[clueFace].nm;
+      else{
+        const c=FACES[clueFace].v.reduce((s,v)=>({x:s.x+v2d[v].x/4,y:s.y+v2d[v].y/4}),{x:0,y:0});
+        faceName=c.x<front.x?'左の面':'右の面';
+      }
+    }
+    return {edges,v2d,frontV,lens,Lref,axisName,clueMode,clueFace,faceName,rx,ry,
+      bbox:{L:ox,T:oy,R:ox+bw,B:oy+bh}};
+  }
+  return null;
+}
+
+// 点列を直線にする（最小二乗で向きを出し、全点を軸に射影した範囲を端にする）
+function fitLine(pts){
+  let mx=0,my=0;for(const p of pts){mx+=p.x;my+=p.y;}mx/=pts.length;my/=pts.length;
+  let sxx=0,sxy=0,syy=0;
+  for(const p of pts){const dx=p.x-mx,dy=p.y-my;sxx+=dx*dx;sxy+=dx*dy;syy+=dy*dy;}
+  const th=0.5*Math.atan2(2*sxy,sxx-syy), ux=Math.cos(th), uy=Math.sin(th);
+  let tMin=Infinity,tMax=-Infinity,ss=0;
+  for(const p of pts){
+    const t=(p.x-mx)*ux+(p.y-my)*uy; if(t<tMin)tMin=t; if(t>tMax)tMax=t;
+    const n=-(p.x-mx)*uy+(p.y-my)*ux; ss+=n*n;
+  }
+  let a={x:mx+ux*tMin,y:my+uy*tMin}, b={x:mx+ux*tMax,y:my+uy*tMax};
+  if(dist(a,pts[0])>dist(b,pts[0])) [a,b]=[b,a];   // 引き始めの側を a に
+  return {a,b,rms:Math.sqrt(ss/pts.length)};
+}
+
+// 引いた直線 seg が正解の辺 e からどれだけずれているか(px)
+//   横のずれ：正解の頂点から引いた線までの距離（角度・位置のずれ）
+//   縦のずれ：頂点に届かない分は1.0、越えた分は OVER_W
+function edgeErr(seg,e,P){
+  P=P||SC;
+  let p=seg.a,q=seg.b;
+  if(dist(p,e.b)+dist(q,e.a)<dist(p,e.a)+dist(q,e.b)) [p,q]=[q,p];
+  const ux=(e.b.x-e.a.x)/e.len, uy=(e.b.y-e.a.y)/e.len;
+  let dx=q.x-p.x, dy=q.y-p.y; const dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
+  const perp=v=>Math.abs((v.x-p.x)*(-dy)+(v.y-p.y)*dx);
+  const sa=-((p.x-e.a.x)*ux+(p.y-e.a.y)*uy);   // >0：a より外へはみ出し
+  const sb=(q.x-e.b.x)*ux+(q.y-e.b.y)*uy;      // >0：b より外へはみ出し
+  const al=s=>s>0?s*P.OVER_W:-s*P.SHORT_W;
+  const ea=Math.hypot(perp(e.a),al(sa)*(e.sinA??1)), eb=Math.hypot(perp(e.b),al(sb)*(e.sinB??1));
+  // 診断用：角度のずれ（度）と長さの比
+  let ang=Math.atan2(dy,dx)-Math.atan2(uy,ux);
+  while(ang>Math.PI/2)ang-=Math.PI; while(ang<-Math.PI/2)ang+=Math.PI;
+  const ratio=((q.x-p.x)*ux+(q.y-p.y)*uy)/e.len;
+  // 両端の二乗平均（大きくずれた角ほど重く効く）
+  return {err:Math.sqrt((ea*ea+eb*eb)/2), ea, eb, ang:ang*180/Math.PI, ratio};
+}
+function tolScale(L){return Math.sqrt(L/SC.REF_L);}
+function precFromErr(E,L){
+  const x=E/tolScale(L);
+  return Math.max(0,Math.min(100,Math.round(100*(SC.ZERO-x)/(SC.ZERO-SC.FREE))));
+}
+function straightCoef(rms,L){
+  const w=rms/Math.pow(L/SC.REF_L,0.8);
+  return Math.max(SC.W_FLOOR,Math.min(1,1-Math.max(0,w-SC.W_NOISE)*SC.W_SENS));
+}
+// 引いた線をどの辺に割り当てるか。返り値 {edge, err} か null
+function assignStroke(seg,cube){
+  let best=null;
+  for(const e of cube.edges){
+    const r=edgeErr(seg,Object.assign({},e,{sinA:1,sinB:1}));   // どの辺かを決めるときは角の開きで割り引かない
+    if(!best||r.err<best.err) best={edge:e,err:r.err};
+  }
+  if(!best||best.err>cube.Lref*SC.ACCEPT) return null;
+  return best;
+}
+// 1問の採点。lineMode: 'hand'（手書き）／'tool'（直線ツール）
+// 角ごとの誤差：その角につながる線の端のずれを平均して、角1つにつき1回だけ数える
+// P で SC の一部を差し替えて採点できる（デバッグの比較用）
+function segDist(p,a,b){
+  const dx=b.x-a.x, dy=b.y-a.y, L2=dx*dx+dy*dy;
+  const t=L2?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/L2)):0;
+  return Math.hypot(p.x-a.x-t*dx, p.y-a.y-t*dy);
+}
+function sampleSeg(a,b,step){
+  const n=Math.max(1,Math.floor(dist(a,b)/(step||2))), o=[];
+  for(let i=0;i<=n;i++) o.push({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n});
+  return o;
+}
+// 描いた線の向きを正解の辺にそろえる（p↔a, q↔b）
+function orientSeg(seg,e){
+  let p=seg.a,q=seg.b;
+  if(dist(p,e.b)+dist(q,e.a)<dist(p,e.a)+dist(q,e.b)) [p,q]=[q,p];
+  return {p,q};
+}
+// 1本の辺の見た目のずれ（px²の和と点数）。truth＝描いた線が重なってよい正解の線（手がかり含む）、drawnSegs＝描いた線
+function edgeGap(e,truth,drawnSegs){
+  let ss=0,n=0;
+  for(const pt of sampleSeg(e.stroke.seg.a,e.stroke.seg.b)){ let m=Infinity; for(const t of truth) m=Math.min(m,segDist(pt,t.a,t.b)); ss+=m*m; n++; }
+  for(const pt of sampleSeg(e.a,e.b)){ let m=Infinity; for(const d of drawnSegs) m=Math.min(m,segDist(pt,d.a,d.b)); ss+=m*m; n++; }
+  return {ss,n,gap:Math.sqrt(ss/n)};
+}
+// 1問の誤差。P で SC の一部を差し替えて採点できる（デバッグの比較用）
+function cubeErr(cube,P){
+  P=Object.assign({},SC,P||{});
+  const k=tolScale(cube.Lref);
+  const done=cube.edges.filter(e=>!e.clue&&e.stroke);
+  const truth=cube.edges.map(e=>({a:e.a,b:e.b}));
+  const drawnSegs=done.map(e=>e.stroke.seg);
+  const per=[], vm={};
+  let SS=0,N=0,worst=0;
+  for(const e of done){
+    const g=edgeGap(e,truth,drawnSegs); SS+=g.ss; N+=g.n; worst=Math.max(worst,g.gap);
+    const r=edgeErr(e.stroke.seg,e,P), o=orientSeg(e.stroke.seg,e);
+    const ca=dist(o.p,e.a), cb=dist(o.q,e.b);
+    per.push(Object.assign({e,gap:g.gap,ca,cb},r));
+    (vm[e.va]=vm[e.va]||[]).push(ca); (vm[e.vb]=vm[e.vb]||[]).push(cb);
+  }
+  const area=Math.sqrt(SS/Math.max(1,N));
+  const verts=Object.keys(vm).map(v=>({v:+v,err:vm[v].reduce((a,b)=>a+b,0)/vm[v].length}));
+  const corner=Math.sqrt(verts.reduce((s,x)=>s+x.err*x.err,0)/Math.max(1,verts.length));
+  const x=Math.hypot((1-P.AREA_WORST)*area+P.AREA_WORST*worst, P.CORNER_W*corner)/k;
+  const prec=Math.max(0,Math.min(100,Math.round(100*(P.ZERO-x)/(P.ZERO-P.FREE))));
+  return {x,prec,per,verts,area,worst,corner};
+}
+// 途中の1本の点数（その線だけで見た見た目のずれ）
+function edgePrec(cube,e){
+  const g=edgeGap(e,cube.edges.map(o=>({a:o.a,b:o.b})),[e.stroke.seg]);
+  const x=g.gap/tolScale(cube.Lref);
+  return Math.max(0,Math.min(100,Math.round(100*(SC.ZERO-x)/(SC.ZERO-SC.FREE))));
+}
+function scoreCube(cube,lineMode){
+  const targets=cube.edges.filter(e=>!e.clue);
+  const c=cubeErr(cube), per=c.per, E=c.x, shape=c.prec;
+  let coef=1, rms=0;
+  if(lineMode==='hand'){
+    let wl=0;
+    for(const e of targets){wl+=e.stroke.len;rms+=e.stroke.seg.rms*e.stroke.len;}
+    rms/=wl||1; coef=straightCoef(rms,cube.Lref);
+  }
+  return {prec:Math.round(shape*coef),shape,coef,rms,E,per,verts:c.verts,area:c.area,worst:c.worst,corner:c.corner};
+}
+// ===== CORE END =====
+// ============================================================
+// マンガ 立方体 極マッター RKM Ver 0.2.3
+//   v0.2.3 GA4（G-KSLP9MYRZW・マンガツール アカウント）：game_start／game_over／share_result。manga-tools.github.io で開いたときだけ送る
+//   v0.2.2 公開用の片付け：（試作）・noindex・デバッグ（ずれの数字・感覚の点数の記録）・ゲーム中と成績画面の試作用の表示を外した
+//   v0.2.1 OGP（og:*／twitter:card・ogp.png）を追加。URL は公開予定の manga-tools/rippoutai-kiwamatter
+//   v0.2.0 トップページ：試作の切り替えを外す／遊び方を見せる立方体のアニメ／姉妹アプリ2つ（ペン入れ・楕円）へのリンク
+//   v0.1.16 神級を50000→80000に（完全なる立方体級のあと「まだ先があるんかい」と思わせる）
+//   v0.1.15 最上位を「完全なる立方体級」（45000）に改名し、その上に「神級」（50000）。30000より上の境目を詰めた
+//   v0.1.14 級をごとうさん案の34段階に。30000点より上に5段足した
+//   v0.1.13 苦手なタイプの「見る高さ」を3つに：正面寄り（見上げ）／浅い見下ろし（8〜17°）／深い見下ろし（17〜26°）
+//   v0.1.12 成績画面に「苦手なタイプ」：レンズ・横の向き・見る高さごとに、同じ関門の5問平均との差を出す
+//   v0.1.11 成績画面：BEST/WORSTを横並びに。ずれの赤い塗り、WORSTは一番ずれた辺に赤丸と、その辺の長さ・傾きから一言
+//   v0.1.10 合格ラインの上限を90→85に（第8関門から85）
+//   v0.1.9 第9関門から裏の線（見えない3本）も描く。見本は赤い破線、描いた線は自動で細い破線、12本を同じ重さで採点
+//   v0.1.8 出題を「関門ごと」に（角2関門→一面2関門のくり返し）。切り替わる関門は合格ライン据え置き・消える速さを少し戻す。第9関門で消える速さを最初に戻す
+//   v0.1.7 上の方を少し甘く：FREE 0→1.2px、ZERO 18→19.5px（誤差1.3pxで99点、3pxで90点）
+//   v0.1.6 採点を「見た目のずれ」方式に（面積÷長さ＋一番ずれた辺＋角の位置を少し）。ずれを薄い赤で塗る。出題に「交互（2問ずつ）」
+//   v0.1.5 採点を角ごとに（二重取りをやめる）。線に沿ったずれは角の開き具合で重みを変える（薄い面対策）。デバッグの数字も角ごとに
+//   v0.1.4 デバッグの記録に結果画像（番号・点数入り）を添えて Mac に保存
+//   v0.1.3 ZERO 20→28（シビアすぎた）。デバッグモード（ずれの数字表示＋感覚の点数を記録）を追加
+//   v0.1.2 採点を厳しく：長すぎも短すぎと同じ重み、誤差は二乗平均、FREE 3→2・ZERO 30→20、基準の大きさ110→150px
+//   v0.1.1 直線ツールの線を「触れた点→離した点」の直結に（向きの当てはめで端がずれていたため）
+//   楕円極マッター Ver 1.0.7 のゲームの流れ・関門・級・入力処理に、
+//   予測パース立方体（YPC ver 0.1）の3D投影とカメラ設定を組み合わせたもの。
+//   出題は「関門ごと」、線は直線ツールに固定（下の OPT）。広告は入れない。
+// ============================================================
+const canvas=document.getElementById('gc'), ctx=canvas.getContext('2d');
+
+// ========== パラメータ（楕円と同じ）==========
+const HOLD_MS=300;
+const FADE_A=1400, FADE_B=6100, FADE_K=0.90;
+const BASE_MAX=500, SCORE_FLOOR=50, LOW_RATE=0.4;
+const COMBO_STEP=0.10, COMBO_MAX=3.0;
+const MEM_FLOOR=0.55;
+const GATE_EVERY=5;
+const GATE_LINES=[50,60,70,80,85];   // v0.1.10 上限を90→85に（裏の線までずっと続けられるように）
+
+// ========== 出題の設定（v0.2.2 本番の形に固定）==========
+// clue：'gate'＝関門ごと（本番）。ほかに 'corner'／'face'／'auto'（段階）／'alt2'（交互）が残してある
+// line：'tool'＝直線ツール（本番）。'hand'＝手書きのまま
+const OPT={clue:'gate', line:'tool'};
+// 関門ごと（本番・v0.1.8）：角2関門→一面2関門のくり返し。第9関門からは同じ流れで裏の線も描く（v0.1.9）
+// 出し方が変わる関門では、合格ラインを1つ前と同じに据え置き、消える速さを5問ぶん戻す
+function modeSwitches(n){ return OPT.clue==='gate' ? Math.floor((gateNo(n)-1)/2) : 0; }
+function backLinesFor(n){ return OPT.clue==='gate' && gateNo(n)>=9; }
+function clueModeFor(n){
+  if(OPT.clue==='gate') return (gateNo(n)-1)%4<2?'corner':'face';
+  if(OPT.clue==='auto') return n<=GATE_EVERY?'corner':'face';  // 第1関門までは角、その後は一面
+  if(OPT.clue==='alt2') return Math.floor((n-1)/2)%2===0?'corner':'face';  // 角2問→一面2問のくり返し
+  return OPT.clue;
+}
+const CLUE_JP={corner:'角', face:'一面'}, LINE_JP={hand:'手書き', tool:'直線ツール'};
+
+// 消える速さ：関門ごとでは8関門（40問）で1周。第9関門（裏の線の始まり）で最初の速さに戻る。1周の中では出し方が変わるたびに5問ぶん戻す
+function fadeMsForLevel(n){
+  let m=n;
+  if(OPT.clue==='gate'){ const g=gateNo(n), cyc=Math.floor((g-1)/8); m=n-cyc*8*GATE_EVERY-5*Math.floor(((g-1)%8)/2); }
+  m=Math.max(1,m);
+  return Math.round(FADE_A + FADE_B*Math.pow(FADE_K, m-1));
+}
+function isGateLevel(n){ return n%GATE_EVERY===0; }
+function gateLine(n){ const i=Math.floor((n-1)/GATE_EVERY)-modeSwitches(n); return GATE_LINES[Math.max(0,Math.min(i,GATE_LINES.length-1))]; }
+function gateNo(n){ return Math.floor((n-1)/GATE_EVERY)+1; }
+function basePoint(prec){
+  const x=Math.max(0,(prec-SCORE_FLOOR)/(100-SCORE_FLOOR));
+  return Math.max(Math.round(prec*LOW_RATE), Math.round(x*x*BASE_MAX));
+}
+function comboMult(c){ return Math.min(COMBO_MAX, 1+c*COMBO_STEP); }
+function memCoef(m){ return Math.min(1.0, MEM_FLOOR+(1-MEM_FLOOR)*m); }
+
+// ========== 状態 ==========
+let level=1, totalScore=0, combo=0, maxCombo=0, runPrecs=[], gameOver=false, isGate=false;
+let cycleScores=[], runBest=null, runWorst=null, runRecs=[];
+let cube=null, drawn=[], drawing=false, shapeStart=0, fadeMs=5000, phase='draw', strokeT0=0;
+let lastRes=null;
+
+function resize(){
+  const st=document.querySelector('.stage').getBoundingClientRect();
+  const W=Math.min(st.width-4,(st.height-4)*1.5,640), H=W/1.5;
+  canvas.width=Math.floor(W); canvas.height=Math.floor(H);
+}
+function loadShape(){
+  resize();
+  isGate=isGateLevel(level);
+  const cm=clueModeFor(level);
+  cube=buildCube(canvas.width,canvas.height,cm,backLinesFor(level));
+  drawn=[]; drawing=false; phase='draw'; lastRes=null;
+  fadeMs=fadeMsForLevel(level);
+  shapeStart=performance.now();
+  document.getElementById('lv-lbl').textContent='LEVEL '+level;
+  document.getElementById('lv-lbl').style.color=isGate?'var(--gold2)':'var(--cyan)';
+  document.getElementById('lv-sub').textContent='手がかり：'+CLUE_JP[cm]+(backLinesFor(level)?'＋裏の線':'');
+  document.getElementById('shape-name').textContent='CUBE';
+  document.getElementById('shape-jp').textContent=cube.lens+'mm　'+(cm==='face'?cube.faceName:'手前の角');
+  document.querySelector('.stage').classList.toggle('gate',isGate);
+  renderGateBar();
+  setHint();
+  updateCombo();
+}
+function remaining(){ return cube?cube.edges.filter(e=>!e.clue&&!e.stroke).length:0; }
+function setHint(msg){
+  if(msg){ document.getElementById('hint').textContent=msg; return; }
+  const n=remaining();
+  document.getElementById('hint').textContent=isGate
+    ? '★この1問で決まる。のこり '+n+' 本'
+    : '消えていく赤い立方体をすぐなぞる。消えた先はパースを頼りに　のこり '+n+' 本';
+}
+
+// ========== フェード ==========
+function alphaAt(tRel){ const x=(tRel-HOLD_MS)/fadeMs; return x<=0?1:(x>=1?0:1-x); }
+function curAlpha(){ return alphaAt(performance.now()-shapeStart); }
+function avgAlpha(t0,t1){ let s=0; const N=16; for(let i=0;i<=N;i++) s+=alphaAt(t0+(t1-t0)*i/N); return s/(N+1); }
+
+// ========== 描画 ==========
+// 奥行き(0=手前 1=奥)→線の太さと濃さ（YPCの edgeStyle）
+function edgeStyle(depth){ const d=Math.max(0,Math.min(1,depth)); return {w:3.0-d*1.8, a:0.9-d*0.58}; }
+function seg(a,b){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+function poly(pts){ ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y); ctx.stroke(); }
+let glow=0;
+function render(){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#f2ede4';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,0,0,.04)';ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.lineCap='round';ctx.lineJoin='round';
+  if(!cube)return;
+
+  // --- 赤い立方体：だんだん消える ---
+  const a=(phase==='draw')?curAlpha():0;
+  if(a>0.004){
+    const pulse=0.5+0.5*Math.sin(glow);
+    ctx.save();
+    ctx.shadowColor='rgba(192,57,43,'+(a*0.5)+')';ctx.shadowBlur=4+pulse*5;
+    for(const e of cube.edges){
+      if(e.clue) continue;
+      const s=edgeStyle(e.depth);
+      ctx.strokeStyle='rgba(192,57,43,'+(a*(0.55+pulse*0.25)*(0.55+0.45*s.a/0.9))+')';
+      ctx.lineWidth=s.w+0.4;
+      ctx.setLineDash(e.hidden?[7,6]:[]);   // 裏の線は赤い破線
+      seg(e.a,e.b);
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  // --- 手がかり：消えない ---
+  ctx.strokeStyle='rgba(74,111,138,.8)';
+  for(const e of cube.edges){ if(!e.clue) continue; ctx.lineWidth=edgeStyle(e.depth).w*0.8+0.6; seg(e.a,e.b); }
+  ctx.fillStyle='rgba(74,111,138,.75)';
+  const dots=new Set(); for(const e of cube.edges) if(e.clue){dots.add(e.va);dots.add(e.vb);}
+  for(const v of dots){ const p=cube.v2d[v]; ctx.beginPath(); ctx.arc(p.x,p.y,3.2,0,Math.PI*2); ctx.fill(); }
+
+  // --- 引いた線 ---
+  const res=(phase==='result');
+  ctx.strokeStyle=res?'rgba(230,126,34,.95)':'#0a0a0f';
+  ctx.lineWidth=res?2.6:2.8;
+  const inkW=ctx.lineWidth;
+  for(const e of cube.edges){
+    if(!e.stroke) continue;
+    ctx.setLineDash(e.hidden?[6,5]:[]); ctx.lineWidth=e.hidden?inkW*0.75:inkW;   // 裏の辺に割り当てた線は自動で細い破線
+    if(OPT.line==='tool') seg(e.stroke.seg.a,e.stroke.seg.b);
+    else poly(e.stroke.pts);
+  }
+  ctx.setLineDash([]); ctx.lineWidth=inkW;
+  if(drawn.length>1){ ctx.strokeStyle='#0a0a0f'; ctx.lineWidth=2.8; poly(drawn); }
+
+  // --- 結果：正解と描いた線の間（見た目のずれ）を薄い赤で塗る ---
+  if(res){
+    ctx.save(); ctx.fillStyle='rgba(231,76,60,.28)';
+    for(const e of cube.edges){
+      if(e.clue||!e.stroke) continue;
+      const o=orientSeg(e.stroke.seg,e);
+      ctx.beginPath(); ctx.moveTo(e.a.x,e.a.y); ctx.lineTo(e.b.x,e.b.y); ctx.lineTo(o.q.x,o.q.y); ctx.lineTo(o.p.x,o.p.y); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // --- 結果：正解を緑の破線で重ねる ---
+  if(res){
+    ctx.save(); ctx.setLineDash([9,6]);
+    ctx.strokeStyle='rgba(39,174,96,.85)'; ctx.lineWidth=2.4;
+    ctx.shadowColor='rgba(39,174,96,.5)'; ctx.shadowBlur=8;
+    for(const e of cube.edges) if(!e.clue&&!e.hidden) seg(e.a,e.b);
+    ctx.setLineDash([3,5]); ctx.lineWidth=2.0;   // 裏の正解は細かい破線
+    for(const e of cube.edges) if(e.hidden) seg(e.a,e.b);
+    ctx.restore(); ctx.setLineDash([]);
+  }
+}
+function loop(){ glow+=0.09; render(); requestAnimationFrame(loop); }
+
+// ========== 入力（楕円から移植）==========
+function getPos(e){
+  const r=canvas.getBoundingClientRect();
+  const s=e.touches?e.touches[0]:e;
+  return {x:s.clientX-r.left,y:s.clientY-r.top,t:e.timeStamp};
+}
+function resampleStroke(d,spacing=3){
+  if(d.length<3)return d.slice();
+  const res=[d[0]]; let ax=d[0].x,ay=d[0].y,acc=0;
+  for(let i=1;i<d.length;i++){
+    const bx=d[i].x,by=d[i].y; let sg=Math.hypot(bx-ax,by-ay);
+    while(acc+sg>=spacing){ const k=(spacing-acc)/sg; ax+=(bx-ax)*k; ay+=(by-ay)*k; res.push({x:ax,y:ay}); sg=Math.hypot(bx-ax,by-ay); acc=0; }
+    acc+=sg; ax=bx; ay=by;
+  }
+  const last=d[d.length-1],tail=res[res.length-1];
+  if(Math.hypot(last.x-tail.x,last.y-tail.y)>0.01)res.push({x:last.x,y:last.y});
+  return res;
+}
+function strokeLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);return L;}
+
+canvas.addEventListener('pointerdown',e=>{
+  if(phase!=='draw'||gameOver||!cube)return;
+  drawing=true; drawn=[getPos(e)]; strokeT0=performance.now()-shapeStart;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!drawing)return;
+  const ces=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  if(ces.length){for(const ce of ces)drawn.push(getPos(ce));} else drawn.push(getPos(e));
+});
+canvas.addEventListener('pointerup',()=>{
+  if(!drawing)return; drawing=false;
+  // ペンを離した瞬間の最後の座標は跳ぶので落とす（MPKの知見）
+  const raw=drawn.length>4?drawn.slice(0,-1):drawn;
+  drawn=[];
+  const rs=resampleStroke(raw);
+  if(rs.length<3) return;
+  const len=strokeLen(rs);
+  if(len<cube.Lref*SC.MIN_LEN) return;                 // 短すぎる線は無効
+  const sg=fitLine(rs);
+  // 直線ツール：Photoshopと同じく、触れた点とペンを離した点をそのまま結ぶ（v0.1.1）
+  if(OPT.line==='tool'){ sg.a={x:rs[0].x,y:rs[0].y}; sg.b={x:rs[rs.length-1].x,y:rs[rs.length-1].y}; }
+  const hit=assignStroke(sg,cube);
+  if(!hit){ setHint('その線はどの辺からも遠いので消しました'); return; }
+  if(hit.edge.clue){ setHint('青い手がかりの線はなぞらなくてOK'); return; }
+  const t1=performance.now()-shapeStart;
+  // 同じ辺にもう一度引いたら、引き直しとして置き換える
+  hit.edge.stroke={pts:rs,seg:sg,len,avgAlpha:avgAlpha(strokeT0,t1)};
+  const n=remaining();
+  if(n>0){
+    const p=edgePrec(cube,hit.edge);
+    showScorePop(p,p,{x:(sg.a.x+sg.b.x)/2,y:(sg.a.y+sg.b.y)/2});
+    setHint();
+  } else finishShape();
+});
+canvas.addEventListener('pointercancel',()=>{drawing=false;drawn=[];});
+
+function memoryRatio(){
+  let w=0,s=0;
+  for(const e of cube.edges){ if(!e.stroke||e.clue)continue; w+=e.stroke.len; s+=e.stroke.avgAlpha*e.stroke.len; }
+  return w>0?Math.max(0,Math.min(1,1-s/w)):0;
+}
+
+// ========== 診断（どの向きの辺がどうずれたか）==========
+function diagnose(res){
+  const g={};
+  for(const r of res.per){ (g[r.e.axis]=g[r.e.axis]||[]).push(r); }
+  let worst=null;
+  for(const k in g){
+    const arr=g[k], n=arr.length;
+    const ang=arr.reduce((s,r)=>s+r.ang,0)/n;
+    const ratio=arr.reduce((s,r)=>s+r.ratio,0)/n;
+    const name=cube.axisName[k]||'辺';
+    const cands=[
+      {code:ratio>1?'LONG':'SHORT', v:Math.abs(ratio-1)/0.12, name, ratio},
+      {code:'ANGLE', v:Math.abs(ang)/5, name, ang},
+    ];
+    for(const c of cands) if(!worst||c.v>worst.v) worst=c;
+  }
+  if(res.coef<0.9 && (!worst||worst.v<1)) return {code:'WOBBLE',v:1};
+  if(!worst||worst.v<1) return {code:'PERFECT',v:0};
+  return worst;
+}
+function shortVerdict(prec,d){
+  if(prec>=90)return '神業！';
+  if(prec>=80)return '素晴らしい';
+  if(d){
+    if(d.code==='LONG') return d.name.replace('辺','')+'が長い';
+    if(d.code==='SHORT') return d.name.replace('辺','')+'が短い';
+    if(d.code==='ANGLE') return d.name.replace('辺','')+'の傾き';
+    if(d.code==='WOBBLE') return '線がゆれた';
+  }
+  return prec>=70?'いい形':'おしい';
+}
+function adviceFor(rec){
+  if(!rec||!rec.d) return '';
+  const d=rec.d;
+  if(rec.prec<50) return '形が大きく崩れている。まず手がかりの線の向きをよく見て、平行な辺は同じ方向へ向かうことを意識しよう。';
+  switch(d.code){
+    case 'LONG': return d.name+'が長い（'+Math.round(d.ratio*100)+'%）。奥へ行く辺は手前より少し短く縮む。手前の同じ向きの辺を物差しにしよう。';
+    case 'SHORT': return d.name+'が短い（'+Math.round(d.ratio*100)+'%）。縮めすぎると平たい箱に見える。手前の同じ向きの辺と長さを見比べよう。';
+    case 'ANGLE': return d.name+'の傾きが'+Math.abs(d.ang).toFixed(1)+'°ずれている。平行な辺はどれも同じ消失点に向かう。手がかりの線の傾きを延ばして考えよう。';
+    case 'WOBBLE': return '形は合っているが線がゆれている。始点と終点を先に決めてから、一息で引こう。';
+    default: return '大きな崩れはない。この感覚を基準に、次はもっと速く消える問題へ。';
+  }
+}
+function praiseFor(rec){
+  if(!rec) return '';
+  const p=rec.prec;
+  return p>=90?'文句なし。パースをきっちり読めている。'
+       : p>=80?'見事。消えた先もよく読めている。'
+       : p>=70?'よく描けている。'
+       : p>=60?'この中では一番の出来。':'ここが今日のベスト。';
+}
+
+// ========== 完了 ==========
+function finishShape(){
+  phase='result';
+  const res=scoreCube(cube,OPT.line);
+  lastRes=res;
+  const prec=res.prec;
+  const dg=diagnose(res);
+  const mem=memoryRatio();
+  const line=gateLine(level);
+  cycleScores.push(prec);
+  const cyAvg=Math.round(cycleScores.reduce((a,b)=>a+b,0)/cycleScores.length);
+  const passed=isGate?cyAvg>=line:prec>=line;
+  const base=basePoint(prec), mult=comboMult(combo);
+  const earned=Math.round(base*mult*memCoef(mem));
+  totalScore+=earned; runPrecs.push(prec);
+  runRecs.push({prec,gate:gateNo(level),...cubeType(cube)});
+  if(passed){ combo++; if(combo>maxCombo)maxCombo=combo; } else combo=0;
+  updateCombo();
+  document.getElementById('score-num').textContent=totalScore;
+  setHint('緑の破線=正解 / オレンジ=描いた線　'+(dg.code!=='PERFECT'?adviceFor({prec,d:dg}).split('。')[0]+'。':''));
+  const rec={prec,lv:level,cube:snapshotCube(res),d:dg,line:OPT.line,clue:cube.clueMode,back:cube.edges.some(e=>e.hidden)};
+  if(!runBest||prec>runBest.prec) runBest=rec;
+  if(!runWorst||prec<runWorst.prec) runWorst=rec;
+  showFeedback(prec,earned,line,passed,dg,cyAvg);
+  renderGateBar();
+  if(isGate&&!passed){ setTimeout(showGameOver,1200); return; }
+  setTimeout(()=>{ if(isGate)cycleScores=[]; level++; loadShape(); },1400);
+}
+
+function snapshotCube(res){
+  const k=tolScale(cube.Lref), pm=new Map((res?res.per:[]).map(r=>[r.e,r]));
+  return {bbox:cube.bbox, edges:cube.edges.map(e=>{ const r=pm.get(e);
+    return {a:e.a,b:e.b,clue:e.clue,hidden:!!e.hidden,name:cube.axisName[e.axis]||'辺',
+      gap:r?r.gap/k:0, ratio:r?r.ratio:1, ang:r?r.ang:0,
+      s:e.stroke?{a:e.stroke.seg.a,b:e.stroke.seg.b,pts:e.stroke.pts}:null}; })};
+}
+// 一番ずれた辺（成績画面の赤丸と一言に使う）
+function worstEdge(rec){
+  let w=null; for(const e of rec.cube.edges) if(e.s&&(!w||e.gap>w.gap)) w=e; return w;
+}
+// WORSTの一言：一番ずれた辺の長さと傾きから（見た目のずれの採点と合わせる）
+function worstAdvice(rec){
+  const e=worstEdge(rec); if(!e) return '';
+  const nm=(e.hidden?'裏の':'')+e.name, pct=Math.round(e.ratio*100), ang=Math.abs(e.ang);
+  let t='一番ずれたのは赤丸の<b>'+nm+'</b>（ずれ '+e.gap.toFixed(1)+'px）。';
+  const why=[];
+  if(pct>=108) why.push('長すぎて（'+pct+'%）角を越えている');
+  else if(pct<=92) why.push('短くて（'+pct+'%）角に届いていない');
+  if(ang>=3) why.push('傾きが'+ang.toFixed(0)+'°ずれている');
+  t+=why.length?why.join('。')+'。':'向きと長さは合っているが、線の位置が平行にずれている。';
+  t+=e.hidden?'裏の線は見えない角1つに集まる。その角の位置を先に決めよう。':'向かい合う平行な辺を物差しにしよう。';
+  return t;
+}
+function mixLabel(rec){ return 'LV'+rec.lv+'・'+(rec.clue==='face'?'一面':'角')+(rec.back?'＋裏':''); }
+
+// ========== フィードバック ==========
+function showScorePop(txt,acc,pt){
+  const rect=canvas.getBoundingClientRect();
+  const el=document.createElement('div'); el.className='score-pop';
+  el.style.left=(rect.left+pt.x-24)+'px'; el.style.top=(rect.top+pt.y-16)+'px';
+  el.style.color=acc>=85?'var(--gold2)':acc>=70?'var(--green)':acc>=55?'var(--orange)':'var(--red)';
+  el.textContent=txt; document.body.appendChild(el); setTimeout(()=>el.remove(),1000);
+}
+// 講評は立方体の外側に置く（楕円版と同じ考え方）
+function placeFeedback(ov){
+  const r=canvas.getBoundingClientRect(), el=ov.firstElementChild;
+  const w=el.offsetWidth||170, h=el.offsetHeight||62, M=10, PAD=6, W=r.width, H=r.height;
+  const {L,R,T,B}=cube.bbox, cx=(L+R)/2, cy=(T+B)/2;
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const cands=[[cx-w/2,B+M],[cx-w/2,T-M-h],[R+M,cy-h/2],[L-M-w,cy-h/2],[PAD,PAD],[W-PAD-w,PAD],[PAD,H-PAD-h],[W-PAD-w,H-PAD-h]];
+  let best=null;
+  for(const [x0,y0] of cands){
+    const x=clamp(x0,PAD,Math.max(PAD,W-PAD-w)), y=clamp(y0,PAD,Math.max(PAD,H-PAD-h));
+    const area=Math.max(0,Math.min(x+w,R)-Math.max(x,L))*Math.max(0,Math.min(y+h,B)-Math.max(y,T));
+    const d=Math.hypot(x+w/2-cx,y+h/2-cy);
+    if(!best||area<best.area-0.5||(Math.abs(area-best.area)<=0.5&&d<best.d)) best={x,y,area,d};
+  }
+  ov.style.left=(r.left+best.x)+'px'; ov.style.top=(r.top+best.y)+'px';
+}
+function showFeedback(score,earned,line,passed,d,cyAvg){
+  let cls,lbl;
+  if(isGate){ cls=passed?'ex':'bd'; lbl=passed?'関門突破':'関門失敗'; }
+  else { cls=score>=80?'ex':score>=70?'gd':score>=55?'ok':'bd'; lbl=shortVerdict(score,d); }
+  const c=cls==='ex'?'var(--gold)':cls==='gd'?'var(--green)':cls==='ok'?'var(--orange)':'var(--red)';
+  document.getElementById('fb-inner').innerHTML=
+    '<div class="fb-row"><div class="fb-num '+cls+'">'+score+'</div>'+
+    '<div class="fb-lbl" style="color:'+c+'">'+lbl+'</div></div>'+
+    '<div class="fb-sub">'+(isGate?'5問平均 '+cyAvg+' ／ 必要 '+line+'　':'')+'＋'+earned+'pt</div>';
+  const ov=document.getElementById('fb-ov');
+  ov.classList.add('show'); placeFeedback(ov);
+  clearTimeout(showFeedback._t); showFeedback._t=setTimeout(()=>ov.classList.remove('show'),1200);
+}
+
+function renderGateBar(){
+  const line=gateLine(level), idx=(level-1)%GATE_EVERY;
+  const avgNow=cycleScores.length?Math.round(cycleScores.reduce((a,b)=>a+b,0)/cycleScores.length):0;
+  let h='';
+  for(let i=0;i<GATE_EVERY;i++){
+    const last=(i===GATE_EVERY-1);
+    let cls='gd-dot'+(last?' gate':'')+(i===idx?' cur':''), txt=last?'★':'';
+    if(i<cycleScores.length){ const v=cycleScores[i]; cls+=' done '+(v>=85?'s-ex':v>=70?'s-gd':v>=55?'s-ok':'s-bd'); txt=v; }
+    h+='<div class="'+cls+'">'+txt+'</div>';
+  }
+  document.getElementById('gate-dots').innerHTML=h;
+  document.getElementById('gate-info').innerHTML='第'+gateNo(level)+'関門：5問平均 <b>'+line+'</b> 以上で通過'+
+    (cycleScores.length?'　現在 <b>'+avgNow+'</b>':'');
+}
+function updateCombo(){
+  const el=document.getElementById('combo');
+  el.textContent=combo<2?'':'COMBO '+combo+'  ×'+comboMult(combo).toFixed(1);
+}
+
+// ========== 級（34段階）==========
+const RANKS=[   // v0.1.15 ごとうさん案。0〜30000は前の境目のまま、完全なる立方体級45000・神級80000
+  {min:0,emoji:'🍬',name:'キャラメル級'},{min:500,emoji:'🍊',name:'ぼんたんアメ級'},{min:1000,emoji:'🧈',name:'バター級'},
+  {min:2000,emoji:'🍞',name:'しょくパン級'},{min:3000,emoji:'🥢',name:'とうふ級'},{min:4000,emoji:'🍢',name:'こんにゃく級'},
+  {min:5000,emoji:'🧽',name:'スポンジ級'},{min:6000,emoji:'🧻',name:'はこティッシュ級'},{min:7000,emoji:'🧃',name:'紙パック級'},
+  {min:8000,emoji:'📦',name:'ダンボール級'},{min:9000,emoji:'🎲',name:'さいころ級'},{min:10000,emoji:'🧩',name:'ルービック級'},
+  {min:11000,emoji:'🔋',name:'9V電池級'},{min:12000,emoji:'🧱',name:'レンガ級'},{min:13000,emoji:'🧰',name:'工具箱級'},
+  {min:14000,emoji:'🧳',name:'トランク級'},{min:15000,emoji:'📺',name:'テレビ級'},{min:16000,emoji:'🧺',name:'洗濯機級'},
+  {min:17000,emoji:'🧊',name:'冷蔵庫級'},{min:18000,emoji:'🗄️',name:'たんす級'},{min:19000,emoji:'📮',name:'ポスト級'},
+  {min:20000,emoji:'🛗',name:'エレベーター級'},{min:21000,emoji:'🛖',name:'物置級'},{min:22000,emoji:'🚛',name:'コンテナ級'},
+  {min:23000,emoji:'🏫',name:'校舎級'},{min:24000,emoji:'🏢',name:'ビル級'},{min:26000,emoji:'🟥',name:'レゴ級'},
+  {min:28000,emoji:'💰',name:'金塊級'},{min:30000,emoji:'💎',name:'ミョウバン級'},{min:33000,emoji:'🪨',name:'黄鉄鉱級'},
+  {min:36000,emoji:'⬛',name:'ブラックボックス級'},{min:39000,emoji:'💠',name:'飛行石級'},{min:42000,emoji:'📐',name:'3次元級'},
+  {min:45000,emoji:'🔳',name:'完全なる立方体級'},{min:80000,emoji:'✨',name:'神級'},
+];
+function getRank(sc){ let r=RANKS[0]; for(const x of RANKS) if(sc>=x.min) r=x; return r; }
+
+// ========== 成績画面のミニ図 ==========
+function drawMini(cv,rec,mark){
+  if(!cv||!rec) return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=cv.clientWidth||150, h=cv.clientHeight||120;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='#f2ede4'; g.fillRect(0,0,w,h);
+  const b=rec.cube.bbox, pad=10;
+  const sc=Math.min((w-pad*2)/(b.R-b.L),(h-pad*2)/(b.B-b.T));
+  const ox=w/2-(b.L+b.R)/2*sc, oy=h/2-(b.T+b.B)/2*sc;
+  const P=p=>({x:ox+p.x*sc,y:oy+p.y*sc});
+  const ln=(a,c)=>{a=P(a);c=P(c);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(c.x,c.y);g.stroke();};
+  g.lineCap='round';
+  // ずれ（正解と描いた線の間）を薄い赤で塗る（1問ごとの結果と同じ）
+  g.fillStyle='rgba(231,76,60,.32)';
+  for(const e of rec.cube.edges){
+    if(!e.s||e.clue) continue;
+    const o=orientSeg(e.s,e), q=[P(e.a),P(e.b),P(o.q),P(o.p)];
+    g.beginPath(); g.moveTo(q[0].x,q[0].y); for(const p of q) g.lineTo(p.x,p.y); g.closePath(); g.fill();
+  }
+  g.strokeStyle='rgba(74,111,138,.8)'; g.lineWidth=1.8;
+  for(const e of rec.cube.edges) if(e.clue) ln(e.a,e.b);
+  g.save(); g.setLineDash([5,4]); g.strokeStyle='rgba(39,174,96,.9)'; g.lineWidth=1.8;
+  for(const e of rec.cube.edges) if(!e.clue&&!e.hidden) ln(e.a,e.b);
+  g.setLineDash([2,4]); for(const e of rec.cube.edges) if(e.hidden) ln(e.a,e.b);
+  g.restore();
+  g.strokeStyle='rgba(230,126,34,.95)'; g.lineWidth=1.8;
+  for(const e of rec.cube.edges){
+    if(!e.s) continue;
+    g.setLineDash(e.hidden?[4,3]:[]);
+    if(rec.line==='tool') ln(e.s.a,e.s.b);
+    else { const q=e.s.pts.map(P); g.beginPath(); g.moveTo(q[0].x,q[0].y); for(const p of q) g.lineTo(p.x,p.y); g.stroke(); }
+  }
+  g.setLineDash([]);
+  // WORST：一番ずれた辺に赤丸
+  const we=mark?worstEdge(rec):null;
+  if(we){
+    const o=orientSeg(we.s,we), m=P({x:(we.a.x+we.b.x+o.p.x+o.q.x)/4,y:(we.a.y+we.b.y+o.p.y+o.q.y)/4});
+    const r=Math.max(12,Math.min(26,(dist(we.a,o.p)+dist(we.b,o.q))/2*sc+8));
+    g.strokeStyle='rgba(231,76,60,.95)'; g.lineWidth=2; g.beginPath(); g.arc(m.x,m.y,r,0,Math.PI*2); g.stroke();
+  }
+}
+
+// ========== 苦手なタイプ ==========
+// 1問ごとに、レンズ・横の向き・見る高さを記録する
+function cubeType(c){
+  const yaw=Math.abs(c.ry)*180/Math.PI, pitch=c.rx*180/Math.PI;   // rx>0 が見下ろし
+  const front=c.v2d[c.frontV], mid=(c.bbox.L+c.bbox.R)/2;
+  return {lens:c.lens,
+    yaw: yaw<26?'front':(front.x<mid?'right':'left'),   // 手前の角が左寄り＝右の面が広く見える＝右向き
+    pitch: pitch<0?'level':pitch<17?'shallow':'down'};   // 正面寄り＝見上げ（アオリ）
+}
+const WEAK_ROWS=[
+  {key:'lens',lbl:'レンズ',items:[[35,'広角 35mm'],[50,'標準 50mm'],[75,'望遠 75mm']]},
+  {key:'yaw',lbl:'横の向き',items:[['front','正面寄り'],['right','右向き'],['left','左向き']]},
+  {key:'pitch',lbl:'見る高さ',items:[['level','正面寄り'],['shallow','浅い見下ろし'],['down','深い見下ろし']]},
+];
+const WEAK_TIPS={
+  'lens:35':'広角は手前が大きく、奥が急に小さくなる。奥の辺を思い切って短く、傾きも強めに。',
+  'lens:50':'標準は素直なパース。手がかりの線の傾きを延ばして、平行な辺の向かう先をそろえよう。',
+  'lens:75':'望遠は奥へ行ってもほとんど縮まない。平行な辺はほぼ平行のまま、長さもそろえよう。',
+  'yaw:front':'正面寄りは片方の面が細く見える。細い面の奥行きを、手前の縦の辺と見比べて決めよう。',
+  'yaw:right':'右の面が広く見える向き。左右で差が出るのは、線を引く向きのくせのことが多い。iPadを回して引きやすい向きでも試そう。',
+  'yaw:left':'左の面が広く見える向き。左右で差が出るのは、線を引く向きのくせのことが多い。iPadを回して引きやすい向きでも試そう。',
+  'pitch:level':'見上げると下の面が見えて、縦の辺は上へ向かって細まる。見下ろしと逆の向きになることに気をつけよう。',
+  'pitch:shallow':'浅い見下ろしは上の面が細い。細い面の奥行きはほんの少しだけ。角が線に沿って滑りやすいので位置を先に決めよう。',
+  'pitch:down':'深い見下ろしは上の面が広くなり、縦の辺は下へ向かって細まる。縦の辺の傾きに気をつけよう。',
+};
+const WEAK_MIN_N=3, WEAK_DIFF=3;
+// 同じ関門の5問平均との差で見る（後半ほど速くて点が下がる分を打ち消す）
+function weakStats(recs){
+  const gs={}; for(const r of recs){ (gs[r.gate]=gs[r.gate]||[]).push(r.prec); }
+  const gAvg={}; for(const k in gs) gAvg[k]=gs[k].reduce((a,b)=>a+b,0)/gs[k].length;
+  const out=[];
+  for(const row of WEAK_ROWS){
+    out.push({row,cells:row.items.map(([v,name])=>{
+      const m=recs.filter(r=>r[row.key]===v);
+      const diff=m.length?m.reduce((s,r)=>s+r.prec-gAvg[r.gate],0)/m.length:0;
+      return {id:row.key+':'+v,name,n:m.length,diff:m.length>=WEAK_MIN_N?Math.round(diff):null};   // 表示と色をそろえるため整数に
+    })});
+  }
+  return out;
+}
+function renderWeak(){
+  const st=weakStats(runRecs);
+  let worst=null;
+  for(const r of st) for(const c of r.cells) if(c.diff!==null&&c.diff<=-WEAK_DIFF&&(!worst||c.diff<worst.diff)) worst=c;
+  const fmt=d=>{ const v=Math.round(d); return v>0?'＋'+v:v<0?'−'+(-v):'±0'; };
+  document.getElementById('wk-rows').innerHTML=st.map(r=>'<div class="wk-row"><span class="wk-lbl">'+r.row.lbl+'</span>'+
+    r.cells.map(c=>{
+      const cls=c.diff===null?'na':c===worst?'wk':c.diff>=WEAK_DIFF?'up':c.diff<=-WEAK_DIFF?'dn':'';
+      return '<div class="wk-ch '+cls+'">'+c.name+'<b>'+(c.diff===null?'—':fmt(c.diff))+'</b>'+c.n+'問</div>';
+    }).join('')+'</div>').join('');
+  const row=worst?st.find(r=>r.cells.includes(worst)).row.lbl:'';
+  document.getElementById('wk-msg').innerHTML=worst
+    ? 'いちばん苦手なのは<b>'+row+'が'+worst.name+'</b>の問題。ふだんより'+(-Math.round(worst.diff))+'点低い。'+WEAK_TIPS[worst.id]
+    : runRecs.length<10?'問題の数が少ないので、まだ苦手は見えない。もう少し進むと出てくる。（3問未満のタイプは「—」）'
+    : '目立った苦手はなし。どのタイプもふだんと同じように描けている。';
+}
+
+// ========== ゲームオーバー ==========
+function showGameOver(){
+  gameOver=true;
+  clearTimeout(showFeedback._t);
+  document.getElementById('fb-ov').classList.remove('show');
+  const avg=runPrecs.length?Math.round(runPrecs.reduce((a,b)=>a+b,0)/runPrecs.length):0;
+  const best=runPrecs.length?Math.max(...runPrecs):0;
+  const cyAvg=cycleScores.length?Math.round(cycleScores.reduce((a,b)=>a+b,0)/cycleScores.length):0;
+  const rank=getRank(totalScore);
+  if(typeof gtag==='function')
+    gtag('event','game_over',{event_category:'game',score:totalScore,
+      gates:gateNo(level)-1,level:level,rank:rank.name,avg_precision:avg});
+  document.getElementById('r-rank-emoji').textContent=rank.emoji;
+  document.getElementById('r-rank-name').textContent=rank.name;
+  document.getElementById('r-score').textContent=totalScore.toLocaleString();
+  document.getElementById('r-stats').innerHTML=
+    '<div class="r-stat"><div class="r-stat-val">'+(gateNo(level)-1)+'</div><div class="r-stat-lbl">突破関門</div></div>'+
+    '<div class="r-stat"><div class="r-stat-val">'+level+'</div><div class="r-stat-lbl">到達レベル</div></div>'+
+    '<div class="r-stat"><div class="r-stat-val">'+avg+'</div><div class="r-stat-lbl">平均精度</div></div>'+
+    '<div class="r-stat"><div class="r-stat-val">'+best+'</div><div class="r-stat-lbl">最高精度</div></div>'+
+    '<div class="r-stat"><div class="r-stat-val">'+maxCombo+'</div><div class="r-stat-lbl">最高コンボ</div></div>';
+  document.getElementById('go-sub').textContent='5問平均 '+cyAvg+' ／ 必要 '+gateLine(level);
+  const wrap=document.getElementById('go-shapes');
+  if(runBest&&runWorst&&runBest!==runWorst){
+    wrap.style.display='block';
+    document.getElementById('mini-b-score').textContent=runBest.prec;
+    document.getElementById('mini-w-score').textContent=runWorst.prec;
+    document.getElementById('mini-b-diag').textContent=praiseFor(runBest);
+    document.getElementById('mini-b-lv').textContent=mixLabel(runBest);
+    document.getElementById('mini-w-lv').textContent=mixLabel(runWorst);
+    document.getElementById('mini-w-diag').innerHTML=runWorst.prec<50?adviceFor(runWorst):worstAdvice(runWorst);
+  } else wrap.style.display='none';
+  renderWeak();
+  document.getElementById('go-ov').classList.add('show');
+  requestAnimationFrame(()=>{ drawMini(document.getElementById('mini-best'),runBest,false); drawMini(document.getElementById('mini-worst'),runWorst,true); });
+}
+
+// ========== 結果画像保存 ==========
+async function shareResult(){
+  const el=document.getElementById('result-wrap'), btns=el.querySelector('.r-btns');
+  btns.style.display='none';
+  let cv;
+  try{ cv=await html2canvas(el,{backgroundColor:'#0d0d12',scale:2,useCORS:true,logging:false}); }
+  catch(e){ btns.style.display=''; return; }
+  btns.style.display='';
+  if(typeof gtag==='function') gtag('event','share_result',{event_category:'game',score:totalScore});
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='rippoutai-kiwamatter.png'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+// ========== 画面遷移 ==========
+
+// ========== タイトルの立方体アニメ（v0.2.0）==========
+// 赤い立方体が消える → 手がかりが残る → 残りの辺が1本ずつ引かれる、をくり返す。角と一面を交互に
+const TC={cv:null,g:null,cube:null,t0:0,n:0,raf:0,jit:[]};
+function titleCubeNew(){
+  const cv=TC.cv, W=cv.width, H=cv.height;
+  const c=buildCube(W,H,TC.n%2===0?'corner':'face',false); TC.n++;
+  if(!c){ TC.cube=null; return; }
+  // 真ん中に寄せて、枠の高さの72%に大きさをそろえる
+  const cx=(c.bbox.L+c.bbox.R)/2, cy=(c.bbox.T+c.bbox.B)/2;
+  const k=Math.min(H*0.72/(c.bbox.B-c.bbox.T), W*0.8/(c.bbox.R-c.bbox.L));
+  for(const v of c.v2d){ v.x=W/2+(v.x-cx)*k; v.y=H/2+(v.y-cy)*k; }
+  TC.cube=c; TC.t0=performance.now();
+  const s=W/340;
+  TC.jit=c.edges.map(()=>[rr(-1.5,1.5)*s,rr(-1.5,1.5)*s,rr(-1.5,1.5)*s,rr(-1.5,1.5)*s]);
+}
+function titleCubeFrame(now){
+  TC.raf=0;
+  if(!document.getElementById('s-title').classList.contains('active')) return;
+  const cv=TC.cv, g=TC.g, W=cv.width, H=cv.height, s=W/340;
+  if(!TC.cube||now-TC.t0>7200) titleCubeNew();
+  const c=TC.cube;
+  g.clearRect(0,0,W,H);
+  if(c){
+    const t=(now-TC.t0)/1000;
+    const rest=c.edges.filter(e=>!e.clue);
+    const out=t>6.4?Math.max(0,1-(t-6.4)/0.6):1;   // 最後に全体を薄くして次へ
+    g.lineCap='round';
+    // 赤い見本（0.5秒見せて1.6秒で消える）
+    const fa=Math.max(0,Math.min(1,1-(t-0.5)/1.6));
+    if(fa>0){ g.strokeStyle='rgba(192,57,43,'+(0.85*fa)+')'; g.lineWidth=2.6*s;
+      for(const e of c.edges){ g.beginPath(); g.moveTo(e.a.x,e.a.y); g.lineTo(e.b.x,e.b.y); g.stroke(); } }
+    // 手がかり
+    g.strokeStyle='rgba(74,111,138,'+(0.8*out)+')'; g.lineWidth=2.2*s;
+    for(const e of c.edges) if(e.clue){ g.beginPath(); g.moveTo(e.a.x,e.a.y); g.lineTo(e.b.x,e.b.y); g.stroke(); }
+    // 描く線（1.0秒から0.55秒おきに1本ずつ）
+    g.strokeStyle='rgba(10,10,15,'+(0.9*out)+')'; g.lineWidth=2.4*s;
+    rest.forEach((e,k)=>{
+      const p=Math.max(0,Math.min(1,(t-1.0-k*0.55)/0.3)); if(p<=0) return;
+      const j=TC.jit[c.edges.indexOf(e)], a={x:e.a.x+j[0],y:e.a.y+j[1]}, b={x:e.b.x+j[2],y:e.b.y+j[3]};
+      g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(a.x+(b.x-a.x)*p,a.y+(b.y-a.y)*p); g.stroke();
+    });
+  }
+  TC.raf=requestAnimationFrame(titleCubeFrame);
+}
+function titleCubeStart(){
+  if(!TC.cv){ TC.cv=document.getElementById('t-cube'); TC.g=TC.cv.getContext('2d'); }
+  const r=TC.cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1);
+  TC.cv.width=Math.round(r.width*d); TC.cv.height=Math.round(r.width/1.5*d);
+  TC.cube=null;
+  if(!TC.raf) TC.raf=requestAnimationFrame(titleCubeFrame);
+}
+function showScreen(id){ document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('active',el.id===id)); if(id==='s-title') titleCubeStart(); }
+function startGame(){
+  if(typeof gtag==='function') gtag('event','game_start',{event_category:'game'});
+  showScreen('s-game');
+  gameOver=false; level=1; totalScore=0; combo=0; maxCombo=0; runPrecs=[]; cycleScores=[]; runBest=null; runWorst=null; runRecs=[];
+  document.getElementById('score-num').textContent='0';
+  document.getElementById('go-ov').classList.remove('show');
+  loadShape();
+}
+function backToTitle(){
+  document.getElementById('go-ov').classList.remove('show');
+  document.getElementById('fb-ov').classList.remove('show');
+  gameOver=false; showScreen('s-title');
+}
+window.addEventListener('resize',()=>{ if(document.getElementById('s-game').classList.contains('active')&&phase==='draw') loadShape(); });
+titleCubeStart();
+window.addEventListener('resize',()=>{ if(document.getElementById('s-title').classList.contains('active')) titleCubeStart(); });
+loop();
+</script>
+</body>
+</html>
