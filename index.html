@@ -178,7 +178,7 @@ canvas{background:var(--paper);border-radius:6px;touch-action:none;display:block
   <div class="title-inner">
     <canvas id="t-cube" class="t-cube"></canvas>
     <div class="t-main">マンガ<br>立方体<br>極マッター</div>
-    <div class="t-ver">RKM Ver 0.2.4</div>
+    <div class="t-ver">RKM Ver 0.2.5</div>
     <div class="t-desc">
       赤い立方体が消えていく。待たずに、すぐなぞる。<br>
       消えた先はパースを読んで描き切って、<br>5問ごとの関門を突破しよう。
@@ -514,7 +514,8 @@ function scoreCube(cube,lineMode){
 }
 // ===== CORE END =====
 // ============================================================
-// マンガ 立方体 極マッター RKM Ver 0.2.4
+// マンガ 立方体 極マッター RKM Ver 0.2.5
+//   v0.2.5 引き直しなし：もう引いた辺に当たった線は受け付けない（何度も引き直していい点を出せていたため）
 //   v0.2.4 1本ごとに一言（ピタリ！／いいね！／いい線／おしい／落ち着いて、100点は「完璧！」で光る）。1問の一言を点数だけに（100点は「完全なる立方体！」）。ヒントを「線が長い／短い／向きがずれた」の短い形に
 //   v0.2.3 GA4（G-KSLP9MYRZW・マンガツール アカウント）：game_start／game_over／share_result。manga-tools.github.io で開いたときだけ送る
 //   v0.2.2 公開用の片付け：（試作）・noindex・デバッグ（ずれの数字・感覚の点数の記録）・ゲーム中と成績画面の試作用の表示を外した
@@ -748,8 +749,9 @@ canvas.addEventListener('pointerup',()=>{
   const hit=assignStroke(sg,cube);
   if(!hit){ setHint('その線はどの辺からも遠いので消しました'); return; }
   if(hit.edge.clue){ setHint('青い手がかりの線はなぞらなくてOK'); return; }
+  // v0.2.5 引き直しなし（ペン入れと同じ一発勝負）。もう引いた辺に当たった線は受け付けない
+  if(hit.edge.stroke){ setHint('その辺はもう引いた。引き直しはできません　のこり '+remaining()+' 本'); return; }
   const t1=performance.now()-shapeStart;
-  // 同じ辺にもう一度引いたら、引き直しとして置き換える
   hit.edge.stroke={pts:rs,seg:sg,len,avgAlpha:avgAlpha(strokeT0,t1)};
   const n=remaining();
   if(n>0){
