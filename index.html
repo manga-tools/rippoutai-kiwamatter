@@ -515,7 +515,7 @@ function scoreCube(cube,lineMode){
 // ===== CORE END =====
 // ============================================================
 // マンガ 立方体 極マッター RKM Ver 0.2.7
-//   v0.2.7 赤い立方体が消える時間をどの段階も1秒短く（FADE_A 1400→400。最初7.5秒→6.5秒、1周の最後1.9秒→0.9秒）
+//   v0.2.7 裏の線（第9関門）からは最初の速さに戻したあと、もう周回せず短くし続ける。第22関門ごろ0.5秒で止める（第1〜8関門は前と同じ）
 //   v0.2.6 級に「角砂糖級」（750点・ぼんたんアメ級の次）を追加。全36段階
 //   v0.2.5 引き直しなし：もう引いた辺に当たった線は受け付けない（何度も引き直していい点を出せていたため）
 //   v0.2.4 1本ごとに一言（ピタリ！／いいね！／いい線／おしい／落ち着いて、100点は「完璧！」で光る）。1問の一言を点数だけに（100点は「完全なる立方体！」）。ヒントを「線が長い／短い／向きがずれた」の短い形に
@@ -545,9 +545,10 @@ function scoreCube(cube,lineMode){
 // ============================================================
 const canvas=document.getElementById('gc'), ctx=canvas.getContext('2d');
 
-// ========== パラメータ（楕円と同じ。FADE_A だけ v0.2.7 で1秒短く）==========
+// ========== パラメータ（楕円と同じ）==========
 const HOLD_MS=300;
-const FADE_A=400, FADE_B=6100, FADE_K=0.90;
+const FADE_A=1400, FADE_B=6100, FADE_K=0.90;
+const FADE_K2=0.97, FADE_FLOOR=500;   // v0.2.7 裏の線から：FADE_A も少しずつ縮めて、0.5秒で止める
 const BASE_MAX=500, SCORE_FLOOR=50, LOW_RATE=0.4;
 const COMBO_STEP=0.10, COMBO_MAX=3.0;
 const MEM_FLOOR=0.55;
@@ -570,10 +571,18 @@ function clueModeFor(n){
 }
 const CLUE_JP={corner:'角', face:'一面'}, LINE_JP={hand:'手書き', tool:'直線ツール'};
 
-// 消える速さ：関門ごとでは8関門（40問）で1周。第9関門（裏の線の始まり）で最初の速さに戻る。1周の中では出し方が変わるたびに5問ぶん戻す
+// 消える速さ：関門ごとでは第9関門（裏の線の始まり）で最初の速さに戻る。出し方が変わるたびに5問ぶん戻す
+// v0.2.7 第9関門からは周回せず短くし続け、FADE_FLOOR（0.5秒）で止める
 function fadeMsForLevel(n){
   let m=n;
-  if(OPT.clue==='gate'){ const g=gateNo(n), cyc=Math.floor((g-1)/8); m=n-cyc*8*GATE_EVERY-5*Math.floor(((g-1)%8)/2); }
+  if(OPT.clue==='gate'){
+    const g=gateNo(n);
+    if(g>=9){
+      m=Math.max(1, n-8*GATE_EVERY-5*Math.floor((g-9)/2));
+      return Math.max(FADE_FLOOR, Math.round(FADE_A*Math.pow(FADE_K2, m-1) + FADE_B*Math.pow(FADE_K, m-1)));
+    }
+    m=n-5*Math.floor((g-1)/2);
+  }
   m=Math.max(1,m);
   return Math.round(FADE_A + FADE_B*Math.pow(FADE_K, m-1));
 }
